@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In | RFID Smart Attendance</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+      }
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top left, #1e1b4b, #0f172a 65%);
+        padding: 20px;
+        overflow-x: hidden;
+      }
+
+      /* TOP RIGHT CUSTOM TOAST CONTAINER */
+      .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .toast-box {
+        min-width: 280px;
+        max-width: 360px;
+        background: #1e293b;
+        color: #f8fafc;
+        padding: 14px 18px;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        font-weight: 500;
+        border-left: 4px solid #4f46e5;
+        animation: slideInRight 0.3s ease forwards;
+      }
+      .toast-box.success {
+        border-left-color: #10b981;
+      }
+      .toast-box.success i {
+        color: #10b981;
+        font-size: 18px;
+      }
+      .toast-box.warning {
+        border-left-color: #f59e0b;
+      }
+      .toast-box.warning i {
+        color: #f59e0b;
+        font-size: 18px;
+      }
+      .toast-box.error {
+        border-left-color: #ef4444;
+      }
+      .toast-box.error i {
+        color: #ef4444;
+        font-size: 18px;
+      }
+
+      @keyframes slideInRight {
+        from {
+          opacity: 0;
+          transform: translateX(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .auth-card {
+        background: #ffffff;
+        width: 100%;
+        max-width: 420px;
+        border-radius: 18px;
+        padding: 36px 32px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      }
+      .brand {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+      .brand-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(79, 70, 229, 0.1);
+        color: #4f46e5;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin-bottom: 12px;
+      }
+      .brand h2 {
+        font-size: 22px;
+        color: #0f172a;
+        font-weight: 600;
+      }
+      .brand p {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 2px;
+      }
+
+      .tabs {
+        display: flex;
+        background: #f1f5f9;
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 22px;
+      }
+      .tab-btn {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 13.5px;
+        color: #64748b;
+        cursor: pointer;
+        transition: 0.25s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      .tab-btn.active {
+        background: #4f46e5;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+      }
+      .input-group {
+        margin-bottom: 16px;
+      }
+      .input-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #334155;
+        margin-bottom: 6px;
+      }
+      .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .input-wrapper i {
+        position: absolute;
+        left: 14px;
+        color: #94a3b8;
+        font-size: 14px;
+      }
+      .input-wrapper input {
+        width: 100%;
+        padding: 11px 14px 11px 40px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+      }
+      .input-wrapper input:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      }
+      .submit-btn {
+        width: 100%;
+        padding: 12px;
+        background: #4f46e5;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 14.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .submit-btn:hover {
+        background: #4338ca;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- TOP-RIGHT TOAST HOLDER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-id-card-clip"></i>
+        </div>
+        <h2>RFID Attendance Portal</h2>
+        <p>Authorized Admin Access Only</p>
+      </div>
+
+      <div class="tabs">
+        <button
+          class="tab-btn active"
+          id="loginTab"
+          onclick="switchTab('login')"
+        >
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
+        <button
+          class="tab-btn"
+          id="registerTab"
+          onclick="switchTab('register')"
+        >
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <label>Email Address (Username)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-envelope"></i>
+            <input
+              type="email"
+              id="loginEmail"
+              placeholder="admin@example.com"
+              required
+            />
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-lock"></i>
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">
+          <i class="fa-solid fa-shield-halved"></i> Sign In
+        </button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <div class="input-group">
+          <label>Full Name</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user"></i>
+            <input
+              type="text"
+              id="regName"
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Email Address (Username)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-envelope"></i>
+            <input
+              type="email"
+              id="regEmail"
+              placeholder="name@example.com"
+              required
+            />
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Create Password</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-key"></i>
+            <input
+              type="password"
+              id="regPassword"
+              placeholder="Create strong password"
+              required
+            />
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">
+          <i class="fa-solid fa-user-check"></i> Register Account
+        </button>
+      </form>
+    </div>
+
+    <script>
+      function showTopRightToast(type, message) {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast-box ${type}`;
+
+        let iconClass = "fa-circle-info";
+        if (type === "success") iconClass = "fa-circle-check";
+        if (type === "warning") iconClass = "fa-triangle-exclamation";
+        if (type === "error") iconClass = "fa-circle-xmark";
+
+        toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateX(40px)";
+          toast.style.transition = "0.3s ease";
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      function switchTab(mode) {
+        if (mode === "login") {
+          document.getElementById("loginForm").classList.remove("hidden");
+          document.getElementById("registerForm").classList.add("hidden");
+          document.getElementById("loginTab").classList.add("active");
+          document.getElementById("registerTab").classList.remove("active");
+        } else {
+          document.getElementById("loginForm").classList.add("hidden");
+          document.getElementById("registerForm").classList.remove("hidden");
+          document.getElementById("loginTab").classList.remove("active");
+          document.getElementById("registerTab").classList.add("active");
+        }
+      }
+
+      async function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          // Direct redirect without any popup
+          window.location.href = "/";
+        } else {
+          showTopRightToast(
+            "error",
+            data.message || "Invalid login credentials",
+          );
+        }
+      }
+
+      async function handleRegister(e) {
+        e.preventDefault();
+        const full_name = document.getElementById("regName").value;
+        const email = document.getElementById("regEmail").value;
+        const password = document.getElementById("regPassword").value;
+
+        const res = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ full_name, email, password }),
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          showTopRightToast("success", data.message);
+          document.getElementById("registerForm").reset();
+          switchTab("login");
+        } else {
+          showTopRightToast(data.status || "warning", data.message);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RFID Smart Attendance Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      :root {
+        --bg-body: #f4f6fb;
+        --bg-card: #ffffff;
+        --bg-sidebar: #111827;
+        --sidebar-hover: rgba(99, 102, 241, 0.14);
+        --text-main: #111827;
+        --text-muted: #6b7280;
+        --border-color: #e5e7eb;
+        --primary: #4f46e5;
+        --primary-hover: #4338ca;
+        --primary-soft: rgba(79, 70, 229, 0.1);
+        --table-stripe: #f9fafb;
+        --input-bg: #ffffff;
+      }
+
+      [data-theme="dark"] {
+        --bg-body: #0b0f19;
+        --bg-card: #161d2f;
+        --bg-sidebar: #080b12;
+        --sidebar-hover: rgba(99, 102, 241, 0.18);
+        --text-main: #f3f4f6;
+        --text-muted: #9ca3af;
+        --border-color: #263047;
+        --primary: #6366f1;
+        --primary-hover: #4f46e5;
+        --primary-soft: rgba(99, 102, 241, 0.16);
+        --table-stripe: #121827;
+        --input-bg: #0f1523;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+      }
+      body {
+        background: var(--bg-body);
+        color: var(--text-main);
+        display: flex;
+        min-height: 100vh;
+        transition:
+          background 0.25s,
+          color 0.25s;
+      }
+
+      /* LEFT SIDEBAR */
+      .sidebar {
+        width: 260px;
+        background: var(--bg-sidebar);
+        color: #f9fafb;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1000;
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+        transition: transform 0.3s ease;
+      }
+      .sidebar-header {
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-logo {
+        width: 38px;
+        height: 38px;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #fff;
+      }
+      .sidebar-header h2 {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+      }
+
+      .nav-links {
+        list-style: none;
+        padding: 14px 12px;
+        flex: 1;
+      }
+      .nav-links li {
+        margin-bottom: 6px;
+      }
+      .nav-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 15px;
+        background: transparent;
+        border: none;
+        color: #d1d5db;
+        font-size: 13.5px;
+        font-weight: 500;
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: left;
+        transition: 0.2s;
+      }
+      .nav-btn:hover {
+        background: var(--sidebar-hover);
+        color: #ffffff;
+      }
+      .nav-btn.active {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.38);
+      }
+      .nav-btn i {
+        width: 18px;
+        text-align: center;
+        font-size: 15px;
+      }
+
+      /* BOTTOM PROFILE & LOGOUT IN SIDEBAR */
+      .sidebar-footer {
+        padding: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        background: rgba(0, 0, 0, 0.22);
+      }
+      .profile-box {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-bottom: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .profile-box:hover {
+        background: rgba(99, 102, 241, 0.16);
+        border-color: rgba(99, 102, 241, 0.4);
+      }
+      .avatar-circle {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4f46e5, #06b6d4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        color: white;
+        flex-shrink: 0;
+      }
+      .profile-meta {
+        overflow: hidden;
+      }
+      .profile-meta h4 {
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .profile-meta span {
+        font-size: 11px;
+        color: #9ca3af;
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .logout-btn {
+        width: 100%;
+        padding: 9.5px;
+        background: rgba(239, 68, 68, 0.14);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: 0.2s;
+      }
+      .logout-btn:hover {
+        background: #ef4444;
+        color: white;
+      }
+
+      /* MAIN WRAPPER */
+      .main-wrapper {
+        margin-left: 260px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      /* TOPBAR */
+      .topbar {
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border-color);
+        padding: 13px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 900;
+      }
+      .left-top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        color: var(--text-main);
+        font-size: 20px;
+        cursor: pointer;
+      }
+      .page-title {
+        font-size: 17.5px;
+        font-weight: 600;
+      }
+
+      .right-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .session-timer-box {
+        background: var(--primary-soft);
+        border: 1px solid rgba(99, 102, 241, 0.35);
+        color: var(--primary);
+        padding: 7px 14px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .theme-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-body);
+        color: var(--text-main);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        transition: 0.2s;
+      }
+      .theme-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      /* CONTENT AREA */
+      .content-area {
+        padding: 20px 26px;
+        max-width: 1240px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .section {
+        display: none;
+      }
+      .section.active {
+        display: block;
+        animation: fadeIn 0.22s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+        margin-bottom: 18px;
+      }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .card-header h3 {
+        font-size: 15.5px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* COMPACT STATS ROW */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+      .stat-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 13px;
+        padding: 15px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+      }
+      .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .stat-info p {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      .stat-info h4 {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      /* TABLE CONTAINERS */
+      .table-scroll-compact {
+        max-height: calc(
+          95vh - 285px
+        ); /* Box ko bada karke screen ke bottom tak fit karega */
+        overflow-y: auto; /* Table ke andar scrolling chalu rahegi */
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+      }
+      .table-scroll-standard {
+        max-height: calc(
+          98vh - 210px
+        ); /* Screen ke bottom tak automatically lamba ho jayega */
+        overflow-y: auto; /* Table ke andar scrolling chalu rahegi */
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 580px;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: var(--primary);
+        color: #ffffff;
+        padding: 11px 14px;
+        font-size: 12.5px;
+        font-weight: 500;
+        text-align: left;
+        z-index: 10;
+      }
+      tbody td {
+        padding: 10px 14px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      tbody tr:nth-child(even) {
+        background: var(--table-stripe);
+      }
+
+      /* CENTERED ADD STUDENT WRAPPER */
+      .center-form-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 130px);
+      }
+      .center-form-card {
+        width: 100%;
+        max-width: 520px;
+      }
+
+      /* FORMS & INPUTS */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+      }
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: var(--text-muted);
+      }
+      .form-control {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid var(--border-color);
+        background: var(--input-bg);
+        color: var(--text-main);
+        border-radius: 9px;
+        font-size: 13.5px;
+        outline: none;
+        transition: 0.2s;
+      }
+      .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-soft);
+      }
+      .form-control[readonly] {
+        opacity: 0.78;
+        cursor: not-allowed;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .search-box {
+        position: relative;
+        width: 270px;
+        max-width: 100%;
+      }
+      .search-box i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+      .search-box input {
+        padding-left: 35px;
+        height: 38px;
+        font-size: 13px;
+      }
+
+      /* BUTTONS */
+      .btn {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: 0.2s;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 6px;
+      }
+      .btn-edit {
+        background: #f59e0b;
+        color: white;
+      }
+      .btn-edit:hover {
+        background: #d97706;
+      }
+      .btn-delete {
+        background: #ef4444;
+        color: white;
+      }
+      .btn-delete:hover {
+        background: #dc2626;
+      }
+
+      .badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        background: rgba(16, 185, 129, 0.14);
+        color: #10b981;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      /* MODAL */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        padding: 20px;
+      }
+      .modal-overlay.show {
+        display: flex;
+      }
+      .modal-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        width: 100%;
+        max-width: 440px;
+        padding: 24px;
+      }
+
+      @media (max-width: 860px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .main-wrapper {
+          margin-left: 0;
+        }
+        .menu-toggle {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sidebar-header">
+          <div class="brand-logo">
+            <i class="fa-solid fa-microchip"></i>
+          </div>
+          <h2>RFID SmartSys</h2>
+        </div>
+
+        <ul class="nav-links">
+          <li>
+            <button
+              class="nav-btn active"
+              onclick="showSection('home', 'Dashboard Home', this)"
+            >
+              <i class="fa-solid fa-house"></i> Home & Live Logs
+            </button>
+          </li>
+          <li>
+            <button
+              class="nav-btn"
+              onclick="showSection('students', 'All Registered Students', this)"
+            >
+              <i class="fa-solid fa-users"></i> All Students
+            </button>
+          </li>
+          <li>
+            <button
+              class="nav-btn"
+              onclick="
+                showSection('addStudent', 'Register New RFID Card', this)
+              "
+            >
+              <i class="fa-solid fa-user-plus"></i> Add Student
+            </button>
+          </li>
+          <li>
+            <button
+              class="nav-btn"
+              onclick="showSection('allUsers', 'System Users & Admins', this)"
+            >
+              <i class="fa-solid fa-user-shield"></i> All Users
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- BOTTOM LOGGED-IN PROFILE & LOGOUT -->
+      <div class="sidebar-footer">
+        <div
+          class="profile-box"
+          onclick="showSection('myProfile', 'My Profile & Security', null)"
+          title="View Profile & Change Password"
+        >
+          <div class="avatar-circle">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="profile-meta">
+            <h4 id="sidebarUserName">{{ user.full_name }}</h4>
+            <span id="sidebarUserEmail">{{ user.email }}</span>
+          </div>
+        </div>
+
+        <button class="logout-btn" onclick="confirmLogout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="left-top">
+          <button class="menu-toggle" onclick="toggleSidebar()">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h1 class="page-title" id="headerTitle">Dashboard Home</h1>
+        </div>
+
+        <div class="right-top">
+          <div class="session-timer-box" title="Active Login Duration">
+            <i class="fa-solid fa-clock"></i>
+            <span>Session: <strong id="sessionTimer">00:00:00</strong></span>
+          </div>
+
+          <button
+            class="theme-btn"
+            onclick="toggleTheme()"
+            title="Switch Theme"
+          >
+            <i class="fa-solid fa-moon" id="themeIcon"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <!-- 1. HOME SECTION (COMPACT LOGS + SEARCH) -->
+        <div id="home" class="section active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div
+                class="stat-icon"
+                style="background: rgba(79, 70, 229, 0.12); color: #4f46e5"
+              >
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+              <div class="stat-info">
+                <p>Active Admin</p>
+                <h4 style="font-size: 15.5px">{{ user.full_name }}</h4>
+                <small style="color: var(--text-muted); font-size: 11.5px"
+                  >{{ user.email }}</small
+                >
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div
+                class="stat-icon"
+                style="background: rgba(16, 185, 129, 0.12); color: #10b981"
+              >
+                <i class="fa-solid fa-id-card"></i>
+              </div>
+              <div class="stat-info">
+                <p>Registered Students</p>
+                <h4 id="totalStudentsCount">0</h4>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div
+                class="stat-icon"
+                style="background: rgba(6, 182, 212, 0.12); color: #06b6d4"
+              >
+                <i class="fa-solid fa-clipboard-list"></i>
+              </div>
+              <div class="stat-info">
+                <p>Total Logs</p>
+                <h4 id="totalLogsCount">0</h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 0">
+            <div class="card-header">
+              <h3>
+                <i
+                  class="fa-solid fa-satellite-dish"
+                  style="color: #10b981"
+                ></i>
+                Live Attendance Records
+              </h3>
+              <div class="header-actions">
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input
+                    type="text"
+                    id="logsSearchInput"
+                    class="form-control"
+                    placeholder="Search Name, Roll or UID..."
+                    onkeyup="filterLogs()"
+                  />
+                </div>
+                <span class="badge"
+                  ><i class="fa-solid fa-circle-dot"></i> Live</span
+                >
+              </div>
+            </div>
+
+            <div class="table-scroll-compact">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Log ID</th>
+                    <th>Card UID</th>
+                    <th>Student Name</th>
+                    <th>Roll No / ID</th>
+                    <th>Scan Date & Time</th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody">
+                  <tr>
+                    <td colspan="5" style="text-align: center">
+                      Loading live records...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. ALL STUDENTS SECTION -->
+        <div id="students" class="section">
+          <div class="card">
+            <div class="card-header">
+              <h3>
+                <i
+                  class="fa-solid fa-address-book"
+                  style="color: var(--primary)"
+                ></i>
+                All Registered Students
+              </h3>
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                  type="text"
+                  id="studentSearchInput"
+                  class="form-control"
+                  placeholder="Search Name, Roll or UID..."
+                  onkeyup="filterStudents()"
+                />
+              </div>
+            </div>
+
+            <div class="table-scroll-standard">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Card UID</th>
+                    <th>Student Name</th>
+                    <th>Roll No / ID</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ADD STUDENT SECTION (CENTERED IN MIDDLE) -->
+        <div id="addStudent" class="section">
+          <div class="center-form-wrapper">
+            <div class="card center-form-card">
+              <div class="card-header">
+                <h3>
+                  <i
+                    class="fa-solid fa-id-badge"
+                    style="color: var(--primary)"
+                  ></i>
+                  Register New RFID Card
+                </h3>
+              </div>
+
+              <form id="addStudentForm" onsubmit="submitNewStudent(event)">
+                <div class="form-group">
+                  <label><i class="fa-solid fa-wifi"></i> RFID Card UID</label>
+                  <input
+                    type="text"
+                    id="newCardUid"
+                    class="form-control"
+                    placeholder="e.g. 93A4F102"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label
+                    ><i class="fa-solid fa-user-graduate"></i> Student Full
+                    Name</label
+                  >
+                  <input
+                    type="text"
+                    id="newStudentName"
+                    class="form-control"
+                    placeholder="Enter student full name"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label
+                    ><i class="fa-solid fa-hashtag"></i> Roll No / Student
+                    ID</label
+                  >
+                  <input
+                    type="text"
+                    id="newRollNo"
+                    class="form-control"
+                    placeholder="e.g. BWU/BTS/25/447"
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  style="width: 100%; margin-top: 6px"
+                >
+                  <i class="fa-solid fa-floppy-disk"></i> Save Student Card
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ALL USERS SECTION (WITH SEARCH) -->
+        <div id="allUsers" class="section">
+          <div class="card">
+            <div class="card-header">
+              <h3>
+                <i
+                  class="fa-solid fa-users-gear"
+                  style="color: var(--primary)"
+                ></i>
+                Registered System Users
+              </h3>
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                  type="text"
+                  id="userSearchInput"
+                  class="form-control"
+                  placeholder="Search Name or Email..."
+                  onkeyup="filterUsers()"
+                />
+              </div>
+            </div>
+
+            <div class="table-scroll-standard">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email (Username)</th>
+                    <th>Role</th>
+                    <th>Joined Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. MY PROFILE SECTION -->
+        <div id="myProfile" class="section">
+          <div class="form-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>
+                  <i
+                    class="fa-solid fa-id-card"
+                    style="color: var(--primary)"
+                  ></i>
+                  My Profile (View Only)
+                </h3>
+              </div>
+              <div class="form-group">
+                <label>Full Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  value="{{ user.full_name }}"
+                  readonly
+                />
+              </div>
+              <div class="form-group">
+                <label>Email Address (Username)</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  value="{{ user.email }}"
+                  readonly
+                />
+              </div>
+              <div class="form-group">
+                <label>Account Role</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  value="{{ user.role }}"
+                  readonly
+                />
+              </div>
+              <div class="form-group">
+                <label>Account Created</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  value="{{ user.created_at }}"
+                  readonly
+                />
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>
+                  <i class="fa-solid fa-key" style="color: #f59e0b"></i> Change
+                  My Password
+                </h3>
+              </div>
+              <form
+                id="changePasswordForm"
+                onsubmit="submitPasswordChange(event)"
+              >
+                <div class="form-group">
+                  <label>Current Password</label>
+                  <input
+                    type="password"
+                    id="oldPassword"
+                    class="form-control"
+                    placeholder="Enter current password"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>New Password</label>
+                  <input
+                    type="password"
+                    id="newPassword"
+                    class="form-control"
+                    placeholder="Enter new password"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Confirm New Password</label>
+                  <input
+                    type="password"
+                    id="confirmNewPassword"
+                    class="form-control"
+                    placeholder="Re-enter new password"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fa-solid fa-shield-halved"></i> Update Password
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT STUDENT MODAL -->
+    <div class="modal-overlay" id="editStudentModal">
+      <div class="modal-box">
+        <div class="card-header">
+          <h3>
+            <i class="fa-solid fa-pen-to-square"></i> Edit Student Details
+          </h3>
+        </div>
+        <form onsubmit="saveStudentEdit(event)">
+          <input type="hidden" id="editStudentId" />
+          <div class="form-group">
+            <label>Card UID</label>
+            <input type="text" id="editCardUid" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Student Name</label>
+            <input
+              type="text"
+              id="editStudentName"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Roll No / ID</label>
+            <input type="text" id="editRollNo" class="form-control" required />
+          </div>
+          <div
+            style="
+              display: flex;
+              gap: 10px;
+              justify-content: flex-end;
+              margin-top: 15px;
+            "
+          >
+            <button
+              type="button"
+              class="btn"
+              style="background: #6b7280; color: white"
+              onclick="closeModal('editStudentModal')"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- EDIT USER MODAL -->
+    <div class="modal-overlay" id="editUserModal">
+      <div class="modal-box">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-user-pen"></i> Edit User Details</h3>
+        </div>
+        <form onsubmit="saveUserEdit(event)">
+          <input type="hidden" id="editUserId" />
+          <div class="form-group">
+            <label>Full Name</label>
+            <input
+              type="text"
+              id="editUserName"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Email (Username)</label>
+            <input
+              type="email"
+              id="editUserEmail"
+              class="form-control"
+              required
+            />
+          </div>
+          <div
+            style="
+              display: flex;
+              gap: 10px;
+              justify-content: flex-end;
+              margin-top: 15px;
+            "
+          >
+            <button
+              type="button"
+              class="btn"
+              style="background: #6b7280; color: white"
+              onclick="closeModal('editUserModal')"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">Update User</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let allLogsCache = [];
+      let allStudentsCache = [];
+      let allUsersCache = [];
+      let currentUserId = null;
+
+      const rawTs = "{{ login_timestamp }}";
+      const loginTimestamp =
+        rawTs && !isNaN(Number(rawTs))
+          ? Number(rawTs)
+          : Math.floor(Date.now() / 1000);
+
+      // ================= 1. SESSION DURATION TIMER =================
+      function updateSessionTimer() {
+        const now = Math.floor(Date.now() / 1000);
+        let diff = Math.max(0, now - loginTimestamp);
+        const hrs = String(Math.floor(diff / 3600)).padStart(2, "0");
+        const mins = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+        const secs = String(diff % 60).padStart(2, "0");
+        const timerEl = document.getElementById("sessionTimer");
+        if (timerEl) timerEl.textContent = `${hrs}:${mins}:${secs}`;
+      }
+      setInterval(updateSessionTimer, 1000);
+      updateSessionTimer();
+
+      // ================= 2. DARK / LIGHT THEME TOGGLE =================
+      function toggleTheme() {
+        const html = document.documentElement;
+        const current = html.getAttribute("data-theme");
+        const next = current === "light" ? "dark" : "light";
+        html.setAttribute("data-theme", next);
+        localStorage.setItem("rfid_theme", next);
+        document.getElementById("themeIcon").className =
+          next === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+      }
+      (function () {
+        const savedTheme = localStorage.getItem("rfid_theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        const icon = document.getElementById("themeIcon");
+        if (icon)
+          icon.className =
+            savedTheme === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+      })();
+
+      // ================= 3. NAVIGATION & SIDEBAR =================
+      function showSection(sectionId, title, btnElement) {
+        document
+          .querySelectorAll(".section")
+          .forEach((sec) => sec.classList.remove("active"));
+        document.getElementById(sectionId).classList.add("active");
+        document.getElementById("headerTitle").textContent = title;
+
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        if (btnElement) btnElement.classList.add("active");
+
+        document.getElementById("sidebar").classList.remove("open");
+      }
+
+      function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+      }
+
+      // ================= 4. LIVE BACKGROUND DATA SYNC =================
+      async function fetchLiveData() {
+        try {
+          const res = await fetch("/api/dashboard_data");
+          if (res.redirected) {
+            window.location.href = res.url;
+            return;
+          }
+          const data = await res.json();
+
+          allLogsCache = data.logs || [];
+          allStudentsCache = data.students || [];
+          allUsersCache = data.users || [];
+          currentUserId = data.current_user_id;
+
+          document.getElementById("totalStudentsCount").textContent =
+            allStudentsCache.length;
+          document.getElementById("totalLogsCount").textContent =
+            allLogsCache.length;
+
+          // Render Logs (respect search filter if active)
+          const logQuery = document
+            .getElementById("logsSearchInput")
+            .value.trim();
+          if (!logQuery) {
+            renderLogsTable(allLogsCache);
+          } else {
+            filterLogs();
+          }
+
+          // Render Students (respect search filter if active)
+          const studentQuery = document
+            .getElementById("studentSearchInput")
+            .value.trim();
+          if (!studentQuery) {
+            renderStudentsTable(allStudentsCache);
+          } else {
+            filterStudents();
+          }
+
+          // Render Users (respect search filter if active)
+          const userQuery = document
+            .getElementById("userSearchInput")
+            .value.trim();
+          if (!userQuery) {
+            renderUsersTable(allUsersCache);
+          } else {
+            filterUsers();
+          }
+        } catch (err) {
+          console.error("Sync error:", err);
+        }
+      }
+
+      fetchLiveData();
+      setInterval(fetchLiveData, 3000);
+
+      // ================= 5. LOGS RENDER & SEARCH =================
+      function renderLogsTable(list) {
+        const logsBody = document.getElementById("logsTableBody");
+        if (!list || list.length === 0) {
+          logsBody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No matching attendance records found.</td></tr>`;
+          return;
+        }
+        logsBody.innerHTML = list
+          .map(
+            (row) => `
+        <tr>
+          <td>#${row.id}</td>
+          <td><strong>${row.card_uid}</strong></td>
+          <td>${row.student_name}</td>
+          <td>${row.roll_no}</td>
+          <td>${row.scan_time}</td>
+        </tr>
+      `,
+          )
+          .join("");
+      }
+
+      function filterLogs() {
+        const q = document
+          .getElementById("logsSearchInput")
+          .value.toLowerCase()
+          .trim();
+        const filtered = allLogsCache.filter(
+          (row) =>
+            String(row.student_name).toLowerCase().includes(q) ||
+            String(row.roll_no).toLowerCase().includes(q) ||
+            String(row.card_uid).toLowerCase().includes(q) ||
+            String(row.id).includes(q),
+        );
+        renderLogsTable(filtered);
+      }
+
+      // ================= 6. STUDENTS RENDER, SEARCH, ADD, EDIT, DELETE =================
+      function renderStudentsTable(list) {
+        const tbody = document.getElementById("studentsTableBody");
+        if (!list || list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No matching students found.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list
+          .map((st) => {
+            const safeName = String(st.student_name || "").replace(/'/g, "\\'");
+            const safeUid = String(st.card_uid || "").replace(/'/g, "\\'");
+            const safeRoll = String(st.roll_no || "").replace(/'/g, "\\'");
+            return `
+          <tr>
+            <td><strong>${st.card_uid}</strong></td>
+            <td>${st.student_name}</td>
+            <td>${st.roll_no}</td>
+            <td>
+              <button class="btn btn-sm btn-edit" onclick="openEditStudentModal(${st.id}, '${safeUid}', '${safeName}', '${safeRoll}')">
+                <i class="fa-solid fa-pen"></i> Edit
+              </button>
+              <button class="btn btn-sm btn-delete" onclick="deleteStudent(${st.id}, '${safeName}')">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+          })
+          .join("");
+      }
+
+      function filterStudents() {
+        const q = document
+          .getElementById("studentSearchInput")
+          .value.toLowerCase()
+          .trim();
+        const filtered = allStudentsCache.filter(
+          (st) =>
+            String(st.student_name).toLowerCase().includes(q) ||
+            String(st.roll_no).toLowerCase().includes(q) ||
+            String(st.card_uid).toLowerCase().includes(q),
+        );
+        renderStudentsTable(filtered);
+      }
+
+      async function submitNewStudent(e) {
+        e.preventDefault();
+        const card_uid = document.getElementById("newCardUid").value;
+        const student_name = document.getElementById("newStudentName").value;
+        const roll_no = document.getElementById("newRollNo").value;
+
+        const res = await fetch("/api/student/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ card_uid, student_name, roll_no }),
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          Swal.fire({
+            icon: "success",
+            title: "Registered!",
+            text: data.message,
+            timer: 1600,
+            showConfirmButton: false,
+          });
+          document.getElementById("addStudentForm").reset();
+          fetchLiveData();
+        } else {
+          Swal.fire({
+            icon: "warning",
+            title: "Duplicate / Error",
+            text: data.message,
+          });
+        }
+      }
+
+      function openEditStudentModal(id, uid, name, roll) {
+        document.getElementById("editStudentId").value = id;
+        document.getElementById("editCardUid").value = uid;
+        document.getElementById("editStudentName").value = name;
+        document.getElementById("editRollNo").value = roll;
+        document.getElementById("editStudentModal").classList.add("show");
+      }
+
+      async function saveStudentEdit(e) {
+        e.preventDefault();
+        const id = document.getElementById("editStudentId").value;
+        const card_uid = document.getElementById("editCardUid").value;
+        const student_name = document.getElementById("editStudentName").value;
+        const roll_no = document.getElementById("editRollNo").value;
+
+        const res = await fetch("/api/student/edit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, card_uid, student_name, roll_no }),
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          closeModal("editStudentModal");
+          Swal.fire({
+            icon: "success",
+            title: "Updated!",
+            text: data.message,
+            timer: 1400,
+            showConfirmButton: false,
+          });
+          fetchLiveData();
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Update Failed",
+            text: data.message,
+          });
+        }
+      }
+
+      function deleteStudent(id, name) {
+        Swal.fire({
+          title: "Delete Student?",
+          text: `Are you sure you want to remove ${name}?`,
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#ef4444",
+          confirmButtonText: "Yes, Delete",
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            const res = await fetch(`/api/student/delete/${id}`, {
+              method: "DELETE",
+            });
+            const data = await res.json();
+            Swal.fire({
+              icon: "success",
+              title: "Deleted!",
+              text: data.message,
+              timer: 1300,
+              showConfirmButton: false,
+            });
+            fetchLiveData();
+          }
+        });
+      }
+
+      // ================= 7. USERS RENDER, SEARCH, EDIT & PASSWORD =================
+      function renderUsersTable(list) {
+        const usersBody = document.getElementById("usersTableBody");
+        if (!list || list.length === 0) {
+          usersBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No matching users found.</td></tr>`;
+          return;
+        }
+        usersBody.innerHTML = list
+          .map((u) => {
+            const safeName = String(u.full_name || "").replace(/'/g, "\\'");
+            const safeEmail = String(u.email || "").replace(/'/g, "\\'");
+            return `
+          <tr>
+            <td>#${u.id}</td>
+            <td>${u.full_name} ${u.id === currentUserId ? '<span class="badge">You</span>' : ""}</td>
+            <td>${u.email}</td>
+            <td>${u.role || "Admin"}</td>
+            <td>${u.created_at || "N/A"}</td>
+            <td>
+              <button class="btn btn-sm btn-edit" onclick="openEditUserModal(${u.id}, '${safeName}', '${safeEmail}')">
+                <i class="fa-solid fa-pen"></i> Edit
+              </button>
+            </td>
+          </tr>
+        `;
+          })
+          .join("");
+      }
+
+      function filterUsers() {
+        const q = document
+          .getElementById("userSearchInput")
+          .value.toLowerCase()
+          .trim();
+        const filtered = allUsersCache.filter(
+          (u) =>
+            String(u.full_name).toLowerCase().includes(q) ||
+            String(u.email).toLowerCase().includes(q) ||
+            String(u.id).includes(q),
+        );
+        renderUsersTable(filtered);
+      }
+
+      function openEditUserModal(id, name, email) {
+        document.getElementById("editUserId").value = id;
+        document.getElementById("editUserName").value = name;
+        document.getElementById("editUserEmail").value = email;
+        document.getElementById("editUserModal").classList.add("show");
+      }
+
+      async function saveUserEdit(e) {
+        e.preventDefault();
+        const id = document.getElementById("editUserId").value;
+        const full_name = document.getElementById("editUserName").value;
+        const email = document.getElementById("editUserEmail").value;
+
+        const res = await fetch("/api/user/edit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, full_name, email }),
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          closeModal("editUserModal");
+          Swal.fire({
+            icon: "success",
+            title: "User Updated",
+            text: data.message,
+            timer: 1400,
+            showConfirmButton: false,
+          });
+          fetchLiveData();
+        } else {
+          Swal.fire({ icon: "error", title: "Error", text: data.message });
+        }
+      }
+
+      async function submitPasswordChange(e) {
+        e.preventDefault();
+        const old_password = document.getElementById("oldPassword").value;
+        const new_password = document.getElementById("newPassword").value;
+        const confirm = document.getElementById("confirmNewPassword").value;
+
+        if (new_password !== confirm) {
+          Swal.fire({
+            icon: "warning",
+            title: "Mismatch",
+            text: "New passwords do not match!",
+          });
+          return;
+        }
+
+        const res = await fetch("/api/user/change_password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ old_password, new_password }),
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          Swal.fire({
+            icon: "success",
+            title: "Password Changed",
+            text: data.message,
+          });
+          document.getElementById("changePasswordForm").reset();
+        } else {
+          Swal.fire({ icon: "error", title: "Failed", text: data.message });
+        }
+      }
+
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove("show");
+      }
+
+      function confirmLogout() {
+        Swal.fire({
+          title: "Logout?",
+          text: "Your active session timer will stop.",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonColor: "#ef4444",
+          confirmButtonText: "Yes, Logout",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = "/logout";
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
